@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Warehouse, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useRegister, getErrorMessage } from "@/hooks/use-auth";
 
 export default function RegisterPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -26,7 +28,7 @@ export default function RegisterPage() {
     setLocalError(null);
 
     if (password !== confirmPassword) {
-      setLocalError("Passwords do not match.");
+      setLocalError(t("auth.register.passwordMismatch"));
       return;
     }
 
@@ -42,9 +44,9 @@ export default function RegisterPage() {
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <Warehouse className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl">Create your account</CardTitle>
+          <CardTitle className="text-2xl">{t("auth.register.title")}</CardTitle>
           <CardDescription>
-            Get started with Inventra in seconds
+            {t("auth.register.description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -56,7 +58,7 @@ export default function RegisterPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("common.email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -70,7 +72,7 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">{t("common.password")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -82,12 +84,12 @@ export default function RegisterPage() {
                 minLength={8}
               />
               <p className="text-xs text-muted-foreground">
-                Must include uppercase, lowercase, number, and special character.
+                {t("auth.register.passwordHelp")}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm password</Label>
+              <Label htmlFor="confirmPassword">{t("auth.register.confirmPassword")}</Label>
               <Input
                 id="confirmPassword"
                 type="password"
@@ -108,16 +110,16 @@ export default function RegisterPage() {
               {register.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Create account
+              {t("auth.register.submit")}
             </Button>
 
             <p className="text-center text-sm text-muted-foreground">
-              Already have an account?{" "}
+              {t("auth.register.haveAccount")}{" "}
               <Link
                 to="/login"
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
-                Sign in
+                {t("auth.login.submit")}
               </Link>
             </p>
           </form>

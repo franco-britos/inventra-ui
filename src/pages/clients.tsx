@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Plus, Loader2, Pencil, Archive, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -48,6 +49,7 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import type { Client } from "@/types/api";
 
 export default function ClientsPage() {
+  const { t } = useTranslation();
   const companyId = useAuthStore((s) => s.companyId)!;
   const role = useAuthStore((s) => s.employeeRole);
   const queryClient = useQueryClient();
@@ -177,16 +179,18 @@ export default function ClientsPage() {
   }
 
   function paymentMethodLabel(value: Client["preferredPaymentMethod"]) {
-    return value.replace("_", " ");
+    if (value === "cash") return t("common.cash");
+    if (value === "card") return t("common.card");
+    return t("common.moneyOrder");
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Clients</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("clients.title")}</h1>
           <p className="text-muted-foreground">
-            Manage who you sell inventory to.
+            {t("clients.description")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -197,7 +201,7 @@ export default function ClientsPage() {
               setPage(1);
             }}
           >
-            {showArchived ? "Show Active" : "Show Archived"}
+            {showArchived ? t("clients.showActive") : t("clients.showArchived")}
           </Button>
         {canCreate && (
           <Dialog
@@ -213,7 +217,7 @@ export default function ClientsPage() {
             <DialogTrigger asChild>
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Client
+                {t("clients.add")}
               </Button>
             </DialogTrigger>
             <DialogContent
@@ -225,9 +229,9 @@ export default function ClientsPage() {
               }}
             >
               <DialogHeader>
-                <DialogTitle>New Client</DialogTitle>
+                <DialogTitle>{t("clients.newTitle")}</DialogTitle>
                 <DialogDescription>
-                  Add client details used during sale operations.
+                  {t("clients.newDescription")}
                 </DialogDescription>
               </DialogHeader>
               <form
@@ -244,7 +248,7 @@ export default function ClientsPage() {
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="businessName">Business name</Label>
+                  <Label htmlFor="businessName">{t("clients.businessName")}</Label>
                   <Input
                     id="businessName"
                     value={form.businessName}
@@ -254,7 +258,7 @@ export default function ClientsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="businessStoreId">Business/Store ID</Label>
+                  <Label htmlFor="businessStoreId">{t("clients.businessStoreId")}</Label>
                   <Input
                     id="businessStoreId"
                     value={form.businessStoreId}
@@ -264,11 +268,11 @@ export default function ClientsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Address</Label>
+                  <Label>{t("common.address")}</Label>
                   <AddressAutocomplete
                     value={createAddress}
                     onChange={setCreateAddress}
-                    placeholder="Search for an address..."
+                    placeholder={t("address.dialogPlaceholder")}
                   />
                   {(createAddress.city ||
                     createAddress.state ||
@@ -281,7 +285,7 @@ export default function ClientsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="pointOfContactName">Point of contact full name</Label>
+                  <Label htmlFor="pointOfContactName">{t("clients.pointOfContact")}</Label>
                   <Input
                     id="pointOfContactName"
                     value={form.pointOfContactName}
@@ -294,7 +298,7 @@ export default function ClientsPage() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label htmlFor="phoneNumber">Phone number</Label>
+                    <Label htmlFor="phoneNumber">{t("common.phoneNumber")}</Label>
                     <Input
                       id="phoneNumber"
                       value={form.phoneNumber}
@@ -305,7 +309,7 @@ export default function ClientsPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{t("common.email")}</Label>
                     <Input
                       id="email"
                       type="email"
@@ -318,7 +322,7 @@ export default function ClientsPage() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Preferred payment method</Label>
+                    <Label>{t("clients.preferredPaymentMethod")}</Label>
                     <Select
                       value={form.preferredPaymentMethod}
                       onValueChange={(value) =>
@@ -332,22 +336,22 @@ export default function ClientsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="cash">Cash</SelectItem>
-                        <SelectItem value="card">Card</SelectItem>
-                        <SelectItem value="money_order">Money order</SelectItem>
+                        <SelectItem value="cash">{t("common.cash")}</SelectItem>
+                        <SelectItem value="card">{t("common.card")}</SelectItem>
+                        <SelectItem value="money_order">{t("common.moneyOrder")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="paymentPreference">Payment preference</Label>
+                    <Label htmlFor="paymentPreference">{t("clients.paymentPreference")}</Label>
                     <Input
                       id="paymentPreference"
                       value={form.paymentPreference}
                       onChange={(e) =>
                         setForm({ ...form, paymentPreference: e.target.value })
                       }
-                      placeholder="Immediate, installments, net 14..."
+                      placeholder={t("clients.paymentPlaceholder")}
                       required
                     />
                   </div>
@@ -361,7 +365,7 @@ export default function ClientsPage() {
                   {create.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Create Client
+                  {t("clients.create")}
                 </Button>
               </form>
             </DialogContent>
@@ -372,9 +376,9 @@ export default function ClientsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{showArchived ? "Archived Clients" : "All Clients"}</CardTitle>
+          <CardTitle>{showArchived ? t("clients.archivedTitle") : t("clients.allTitle")}</CardTitle>
           <CardDescription>
-            {clients.data?.data.total ?? 0} total clients
+            {t("clients.total", { count: clients.data?.data.total ?? 0 })}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -385,11 +389,11 @@ export default function ClientsPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Search by business name, store ID or contact"
+              placeholder={t("clients.searchPlaceholder")}
               className="w-full sm:w-[360px]"
             />
             <div className="flex items-center gap-2">
-              <Label className="text-xs text-muted-foreground">Rows</Label>
+              <Label className="text-xs text-muted-foreground">{t("common.rows")}</Label>
               <Select
                 value={String(limit)}
                 onValueChange={(v) => {
@@ -417,18 +421,18 @@ export default function ClientsPage() {
               <AlertDescription>{getErrorMessage(clients.error)}</AlertDescription>
             </Alert>
           ) : clients.data?.data.items.length === 0 ? (
-            <p className="py-8 text-center text-muted-foreground">No clients yet.</p>
+            <p className="py-8 text-center text-muted-foreground">{t("clients.noneYet")}</p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Store ID</TableHead>
-                  <TableHead>Business</TableHead>
-                  <TableHead className="hidden md:table-cell">Contact</TableHead>
-                  <TableHead className="hidden lg:table-cell">Payment</TableHead>
-                  <TableHead className="hidden xl:table-cell">Address</TableHead>
-                  <TableHead>Status</TableHead>
-                  {canManage && <TableHead className="text-right">Actions</TableHead>}
+                  <TableHead>{t("clients.storeId")}</TableHead>
+                  <TableHead>{t("clients.business")}</TableHead>
+                  <TableHead className="hidden md:table-cell">{t("clients.contact")}</TableHead>
+                  <TableHead className="hidden lg:table-cell">{t("common.payment")}</TableHead>
+                  <TableHead className="hidden xl:table-cell">{t("common.address")}</TableHead>
+                  <TableHead>{t("common.status")}</TableHead>
+                  {canManage && <TableHead className="text-right">{t("clients.actions")}</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -453,7 +457,7 @@ export default function ClientsPage() {
                       {client.address}
                     </TableCell>
                     <TableCell>
-                      {client.archivedAt ? "Archived" : "Active"}
+                      {client.archivedAt ? t("common.archived") : t("common.active")}
                     </TableCell>
                     {canManage && (
                       <TableCell className="text-right">
@@ -490,7 +494,7 @@ export default function ClientsPage() {
                               onClick={() => {
                                 if (
                                   window.confirm(
-                                    "Delete this client? This only works if the client has no transactions."
+                                    t("clients.deleteConfirm")
                                   )
                                 ) {
                                   remove.mutate(client.id);
@@ -511,7 +515,7 @@ export default function ClientsPage() {
           {clients.data && clients.data.data.totalPages > 1 && (
             <div className="mt-4 flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                Page {clients.data.data.page} of {clients.data.data.totalPages}
+                {t("clients.pageOf", { page: clients.data.data.page, totalPages: clients.data.data.totalPages })}
               </p>
               <div className="flex items-center gap-2">
                 <Button
@@ -520,7 +524,7 @@ export default function ClientsPage() {
                   disabled={!clients.data.data.hasPrev}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
-                  Previous
+                  {t("common.previous")}
                 </Button>
                 <Button
                   variant="outline"
@@ -528,7 +532,7 @@ export default function ClientsPage() {
                   disabled={!clients.data.data.hasNext}
                   onClick={() => setPage((p) => p + 1)}
                 >
-                  Next
+                  {t("common.next")}
                 </Button>
               </div>
             </div>
@@ -556,8 +560,8 @@ export default function ClientsPage() {
           }}
         >
           <DialogHeader>
-            <DialogTitle>Edit Client</DialogTitle>
-            <DialogDescription>Update client details.</DialogDescription>
+            <DialogTitle>{t("clients.editTitle")}</DialogTitle>
+            <DialogDescription>{t("clients.editDescription")}</DialogDescription>
           </DialogHeader>
           <form
             className="space-y-4"
@@ -573,7 +577,7 @@ export default function ClientsPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="edit-businessName">Business name</Label>
+              <Label htmlFor="edit-businessName">{t("clients.businessName")}</Label>
               <Input
                 id="edit-businessName"
                 value={form.businessName}
@@ -583,7 +587,7 @@ export default function ClientsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-businessStoreId">Business/Store ID</Label>
+              <Label htmlFor="edit-businessStoreId">{t("clients.businessStoreId")}</Label>
               <Input
                 id="edit-businessStoreId"
                 value={form.businessStoreId}
@@ -593,11 +597,11 @@ export default function ClientsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Address</Label>
+              <Label>{t("common.address")}</Label>
               <AddressAutocomplete
                 value={editAddress}
                 onChange={setEditAddress}
-                placeholder="Search for an address..."
+                placeholder={t("address.dialogPlaceholder")}
               />
               {(editAddress.city ||
                 editAddress.state ||
@@ -610,7 +614,7 @@ export default function ClientsPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-pointOfContactName">Point of contact full name</Label>
+              <Label htmlFor="edit-pointOfContactName">{t("clients.pointOfContact")}</Label>
               <Input
                 id="edit-pointOfContactName"
                 value={form.pointOfContactName}
@@ -621,7 +625,7 @@ export default function ClientsPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="edit-phoneNumber">Phone number</Label>
+                <Label htmlFor="edit-phoneNumber">{t("common.phoneNumber")}</Label>
                 <Input
                   id="edit-phoneNumber"
                   value={form.phoneNumber}
@@ -630,7 +634,7 @@ export default function ClientsPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-email">Email</Label>
+                <Label htmlFor="edit-email">{t("common.email")}</Label>
                 <Input
                   id="edit-email"
                   type="email"
@@ -643,7 +647,7 @@ export default function ClientsPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Preferred payment method</Label>
+                <Label>{t("clients.preferredPaymentMethod")}</Label>
                 <Select
                   value={form.preferredPaymentMethod}
                   onValueChange={(value) =>
@@ -657,15 +661,15 @@ export default function ClientsPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="cash">Cash</SelectItem>
-                    <SelectItem value="card">Card</SelectItem>
-                    <SelectItem value="money_order">Money order</SelectItem>
+                    <SelectItem value="cash">{t("common.cash")}</SelectItem>
+                    <SelectItem value="card">{t("common.card")}</SelectItem>
+                    <SelectItem value="money_order">{t("common.moneyOrder")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="edit-paymentPreference">Payment preference</Label>
+                <Label htmlFor="edit-paymentPreference">{t("clients.paymentPreference")}</Label>
                 <Input
                   id="edit-paymentPreference"
                   value={form.paymentPreference}
@@ -681,7 +685,7 @@ export default function ClientsPage() {
               disabled={update.isPending || !editAddress.address.trim()}
             >
               {update.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Changes
+              {t("common.saveChanges")}
             </Button>
           </form>
         </DialogContent>

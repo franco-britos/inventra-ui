@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Loader2, ShieldCheck, ArrowLeft, Mail, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ interface MfaVerifyProps {
 }
 
 export default function MfaVerify({ challenge, onBack }: MfaVerifyProps) {
+  const { t } = useTranslation();
   const [code, setCode] = useState("");
   const [method, setMethod] = useState<"totp" | "email">(challenge.methods[0] ?? "totp");
   const [emailSent, setEmailSent] = useState(false);
@@ -58,11 +60,11 @@ export default function MfaVerify({ challenge, onBack }: MfaVerifyProps) {
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <ShieldCheck className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl">Two-factor authentication</CardTitle>
+          <CardTitle className="text-2xl">{t("auth.mfa.title")}</CardTitle>
           <CardDescription>
             {method === "totp"
-              ? "Enter the 6-digit code from your authenticator app"
-              : "Enter the 6-digit code sent to your email"}
+              ? t("auth.mfa.totpDescription")
+              : t("auth.mfa.emailDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -78,7 +80,7 @@ export default function MfaVerify({ challenge, onBack }: MfaVerifyProps) {
             {method === "email" && !emailSent && (
               <div className="flex flex-col items-center gap-3">
                 <p className="text-sm text-muted-foreground text-center">
-                  Click the button below to receive a verification code at your email address.
+                  {t("auth.mfa.emailPrompt")}
                 </p>
                 <Button
                   type="button"
@@ -91,7 +93,7 @@ export default function MfaVerify({ challenge, onBack }: MfaVerifyProps) {
                   ) : (
                     <Mail className="mr-2 h-4 w-4" />
                   )}
-                  Send code
+                  {t("auth.mfa.sendCode")}
                 </Button>
               </div>
             )}
@@ -99,7 +101,7 @@ export default function MfaVerify({ challenge, onBack }: MfaVerifyProps) {
             {(method === "totp" || emailSent) && (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="mfa-code">Verification code</Label>
+                  <Label htmlFor="mfa-code">{t("auth.mfa.verificationCode")}</Label>
                   <Input
                     id="mfa-code"
                     type="text"
@@ -126,7 +128,7 @@ export default function MfaVerify({ challenge, onBack }: MfaVerifyProps) {
                   {verify.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Verify
+                  {t("auth.mfa.verify")}
                 </Button>
               </>
             )}
@@ -146,12 +148,12 @@ export default function MfaVerify({ challenge, onBack }: MfaVerifyProps) {
                 {method === "totp" ? (
                   <>
                     <Mail className="mr-2 h-4 w-4" />
-                    Use email code instead
+                    {t("auth.mfa.useEmail")}
                   </>
                 ) : (
                   <>
                     <Smartphone className="mr-2 h-4 w-4" />
-                    Use authenticator app instead
+                    {t("auth.mfa.useTotp")}
                   </>
                 )}
               </Button>
@@ -164,7 +166,7 @@ export default function MfaVerify({ challenge, onBack }: MfaVerifyProps) {
               onClick={onBack}
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to login
+              {t("auth.mfa.backToLogin")}
             </Button>
           </form>
         </CardContent>

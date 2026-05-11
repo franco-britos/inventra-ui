@@ -1,5 +1,6 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useId } from "react";
 import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
+import { useTranslation } from "react-i18next";
 import { MapPin, PenLine } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,6 +48,8 @@ export function AddressAutocomplete({
   onChange,
   placeholder = "Start typing an address...",
 }: AddressAutocompleteProps) {
+  const { t } = useTranslation();
+  const fieldId = useId().replace(/:/g, "");
   const inputRef = useRef<HTMLInputElement>(null);
   const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
   const [manual, setManual] = useState(!GOOGLE_API_KEY);
@@ -82,6 +85,7 @@ export function AddressAutocomplete({
       types: ["address"],
       fields: ["address_components", "formatted_address", "place_id"],
     });
+    inputRef.current.setAttribute("autocomplete", "new-password");
 
     ac.addListener("place_changed", () => {
       const place = ac.getPlace();
@@ -124,53 +128,65 @@ export function AddressAutocomplete({
     return (
       <div className="space-y-3">
         <div className="space-y-2">
-          <Label>Street address</Label>
+          <Label>{t("address.street")}</Label>
           <Input
-            placeholder="123 Main St"
+            placeholder={t("address.streetPlaceholder")}
             value={value.address}
+            name={`inventra-street-${fieldId}`}
+            autoComplete="new-password"
             onChange={(e) => onChange({ ...value, address: e.target.value })}
           />
         </div>
         <div className="space-y-2">
-          <Label>Apt / Suite / Unit</Label>
+          <Label>{t("address.unit")}</Label>
           <Input
-            placeholder="Suite 200, Apt 4B, etc."
+            placeholder={t("address.unitPlaceholder")}
             value={value.unit}
+            name={`inventra-unit-${fieldId}`}
+            autoComplete="new-password"
             onChange={(e) => onChange({ ...value, unit: e.target.value })}
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label>City</Label>
+            <Label>{t("common.city")}</Label>
             <Input
-              placeholder="Denver"
+              placeholder={t("address.cityPlaceholder")}
               value={value.city}
+              name={`inventra-city-${fieldId}`}
+              autoComplete="new-password"
               onChange={(e) => onChange({ ...value, city: e.target.value })}
             />
           </div>
           <div className="space-y-2">
-            <Label>State / Province</Label>
+            <Label>{t("common.state")}</Label>
             <Input
-              placeholder="CO"
+              placeholder={t("address.statePlaceholder")}
               value={value.state}
+              name={`inventra-state-${fieldId}`}
+              autoComplete="new-password"
               onChange={(e) => onChange({ ...value, state: e.target.value })}
             />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label>Zip code</Label>
+            <Label>{t("common.zipCode")}</Label>
             <Input
-              placeholder="80202"
+              placeholder={t("address.zipPlaceholder")}
               value={value.zipCode}
+              name={`inventra-postal-${fieldId}`}
+              autoComplete="new-password"
               onChange={(e) => onChange({ ...value, zipCode: e.target.value })}
             />
           </div>
           <div className="space-y-2">
-            <Label>Country</Label>
+            <Label>{t("common.country")}</Label>
             <Input
-              placeholder="US"
+              placeholder={t("address.countryPlaceholder")}
               value={value.country}
+              name={`inventra-country-${fieldId}`}
+              autoComplete="new-password"
               onChange={(e) => onChange({ ...value, country: e.target.value })}
             />
           </div>
@@ -184,7 +200,7 @@ export function AddressAutocomplete({
             className="text-xs"
           >
             <MapPin className="mr-1 h-3 w-3" />
-            Search address instead
+            {t("address.searchInstead")}
           </Button>
         )}
       </div>
@@ -196,12 +212,16 @@ export function AddressAutocomplete({
     <div className="space-y-2">
       <Input
         ref={inputRef}
-        placeholder={placeholder}
+        placeholder={placeholder === "Start typing an address..." ? t("address.searchPlaceholder") : placeholder}
         defaultValue={value.address}
+        name={`inventra-place-search-${fieldId}`}
+        autoComplete="new-password"
       />
       <Input
-        placeholder="Apt / Suite / Unit (optional)"
+        placeholder={t("address.unitOptionalPlaceholder")}
         value={value.unit}
+        name={`inventra-place-unit-${fieldId}`}
+        autoComplete="new-password"
         onChange={(e) => onChange({ ...value, unit: e.target.value })}
       />
       {value.city && (
@@ -220,7 +240,7 @@ export function AddressAutocomplete({
         className="text-xs"
       >
         <PenLine className="mr-1 h-3 w-3" />
-        Enter address manually
+        {t("address.enterManually")}
       </Button>
     </div>
   );

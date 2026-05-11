@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import {
   Package,
   Warehouse,
@@ -16,6 +17,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { reportsApi, inventoryApi, productsApi, mfaApi } from "@/lib/api";
 
 export default function DashboardPage() {
+  const { t } = useTranslation();
   const companyId = useAuthStore((s) => s.companyId)!;
 
   const products = useQuery({
@@ -46,9 +48,9 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("dashboard.title")}</h1>
         <p className="text-muted-foreground">
-          Overview of your inventory operations.
+          {t("dashboard.description")}
         </p>
       </div>
 
@@ -57,21 +59,21 @@ export default function DashboardPage() {
       {/* Stats cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          title="Products"
+          title={t("dashboard.products")}
           value={totalProducts}
           icon={Package}
           loading={products.isLoading}
           to="/products"
         />
         <StatCard
-          title="Total Stock"
+          title={t("dashboard.totalStock")}
           value={totalStock.toLocaleString()}
           icon={Warehouse}
           loading={inventory.isLoading}
           to="/inventory"
         />
         <StatCard
-          title="Low Stock Alerts"
+          title={t("dashboard.lowStockAlerts")}
           value={lowStockCount}
           icon={AlertTriangle}
           loading={lowStock.isLoading}
@@ -79,7 +81,7 @@ export default function DashboardPage() {
           to="/reports?tab=lowstock"
         />
         <StatCard
-          title="Recent Transactions"
+          title={t("dashboard.recentTransactions")}
           value={recentCount}
           icon={ArrowRightLeft}
           loading={recentTx.isLoading}
@@ -93,7 +95,7 @@ export default function DashboardPage() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <AlertTriangle className="h-5 w-5 text-destructive" />
-              Low Stock Items
+              {t("dashboard.lowStockItems")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -110,7 +112,7 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <Badge variant={item.quantity === 0 ? "destructive" : "secondary"}>
-                    {item.quantity} left
+                    {t("dashboard.left", { count: item.quantity })}
                   </Badge>
                 </div>
               ))}
@@ -123,7 +125,7 @@ export default function DashboardPage() {
       {recentTx.data && recentTx.data.data.transactions.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Recent Activity</CardTitle>
+            <CardTitle className="text-lg">{t("dashboard.recentActivity")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -150,7 +152,7 @@ export default function DashboardPage() {
                       {tx.quantityChange}
                     </Badge>
                     <p className="mt-1 text-xs text-muted-foreground capitalize">
-                      {tx.transactionType}
+                      {t(`reports.${tx.transactionType}`, { defaultValue: tx.transactionType })}
                     </p>
                   </div>
                 </div>
@@ -166,6 +168,7 @@ export default function DashboardPage() {
 const MFA_BANNER_DISMISSED_KEY = "inventra-mfa-banner-dismissed";
 
 function MfaNudgeBanner() {
+  const { t } = useTranslation();
   const [dismissed, setDismissed] = useState(
     () => localStorage.getItem(MFA_BANNER_DISMISSED_KEY) === "true"
   );
@@ -191,21 +194,21 @@ function MfaNudgeBanner() {
       </div>
       <div className="flex-1">
         <p className="text-sm font-medium">
-          Protect your account with two-factor authentication
+          {t("dashboard.mfaTitle")}
         </p>
         <p className="text-xs text-muted-foreground">
-          Add an extra layer of security by enabling MFA in your settings.
+          {t("dashboard.mfaDescription")}
         </p>
       </div>
       <Link to="/settings">
         <Button size="sm" variant="outline">
-          Set up
+          {t("dashboard.setUp")}
         </Button>
       </Link>
       <button
         onClick={handleDismiss}
         className="absolute top-1.5 right-1.5 rounded-sm p-1 text-muted-foreground opacity-70 hover:opacity-100 transition-opacity"
-        aria-label="Dismiss"
+        aria-label={t("dashboard.dismiss")}
       >
         <X className="h-3.5 w-3.5" />
       </button>

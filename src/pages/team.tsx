@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Loader2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,7 @@ import { invitesApi } from "@/lib/api";
 import { getErrorMessage } from "@/hooks/use-auth";
 
 export default function TeamPage() {
+  const { t } = useTranslation();
   const companyId = useAuthStore((s) => s.companyId)!;
   const role = useAuthStore((s) => s.employeeRole);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -64,9 +66,9 @@ export default function TeamPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Team</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("team.title")}</h1>
           <p className="text-muted-foreground">
-            Manage your team members and invitations.
+            {t("team.description")}
           </p>
         </div>
         {canInvite && (
@@ -74,14 +76,14 @@ export default function TeamPage() {
             <DialogTrigger asChild>
               <Button>
                 <UserPlus className="mr-2 h-4 w-4" />
-                Invite Member
+                {t("team.invite")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>Invite Team Member</DialogTitle>
+                <DialogTitle>{t("team.inviteTitle")}</DialogTitle>
                 <DialogDescription>
-                  Send an invitation to join your company.
+                  {t("team.inviteDescription")}
                 </DialogDescription>
               </DialogHeader>
               <form
@@ -102,14 +104,13 @@ export default function TeamPage() {
                 {invite.isSuccess && (
                   <Alert>
                     <AlertDescription>
-                      Invitation sent successfully! Share the invite link with the
-                      team member.
+                      {t("team.inviteSuccess")}
                     </AlertDescription>
                   </Alert>
                 )}
 
                 <div className="space-y-2">
-                  <Label>Email</Label>
+                  <Label>{t("common.email")}</Label>
                   <Input
                     type="email"
                     placeholder="colleague@company.com"
@@ -122,7 +123,7 @@ export default function TeamPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>First name</Label>
+                    <Label>{t("common.firstName")}</Label>
                     <Input
                       value={form.firstName}
                       onChange={(e) =>
@@ -132,7 +133,7 @@ export default function TeamPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Last name</Label>
+                    <Label>{t("common.lastName")}</Label>
                     <Input
                       value={form.lastName}
                       onChange={(e) =>
@@ -143,7 +144,7 @@ export default function TeamPage() {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Role</Label>
+                  <Label>{t("common.role")}</Label>
                   <Select
                     value={form.role}
                     onValueChange={(v) =>
@@ -154,8 +155,8 @@ export default function TeamPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="staff">Staff</SelectItem>
-                      <SelectItem value="manager">Manager</SelectItem>
+                      <SelectItem value="staff">{t("common.staff")}</SelectItem>
+                      <SelectItem value="manager">{t("common.manager")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -167,7 +168,7 @@ export default function TeamPage() {
                   {invite.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Send Invitation
+                  {t("team.sendInvitation")}
                 </Button>
               </form>
             </DialogContent>
@@ -177,15 +178,14 @@ export default function TeamPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Team Members</CardTitle>
+          <CardTitle>{t("team.members")}</CardTitle>
           <CardDescription>
-            Manage who has access to your company.
+            {t("team.membersDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="py-8 text-center text-muted-foreground">
-            Use the invite button to add team members. Invited users can accept
-            via their invitation link.
+            {t("team.empty")}
           </p>
         </CardContent>
       </Card>

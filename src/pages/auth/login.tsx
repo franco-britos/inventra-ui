@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Warehouse, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,9 +15,11 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useLogin, getErrorMessage } from "@/hooks/use-auth";
+import { LanguageSelect } from "@/components/language-select";
 import MfaVerify from "./mfa-verify";
 
 export default function LoginPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
@@ -30,14 +33,14 @@ export default function LoginPage() {
   useEffect(() => {
     const expiredFromStorage = sessionStorage.getItem("inventra-session-expired") === "1";
     if (sessionExpired || expiredFromStorage) {
-      toast.warning("Your session expired due to inactivity. Please sign in again.");
+      toast.warning(t("auth.login.sessionExpired"));
       sessionStorage.removeItem("inventra-session-expired");
     }
 
     if (pageState) {
       navigate(routerLocation.pathname, { replace: true });
     }
-  }, [sessionExpired, pageState, navigate, routerLocation.pathname]);
+  }, [sessionExpired, pageState, navigate, routerLocation.pathname, t]);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,15 +60,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 px-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-muted/40 px-4">
+      <LanguageSelect compact className="absolute right-4 top-4" />
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <Warehouse className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl">Welcome back</CardTitle>
+          <CardTitle className="text-2xl">{t("auth.login.title")}</CardTitle>
           <CardDescription>
-            Sign in to your Inventra account
+            {t("auth.login.description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -73,7 +77,7 @@ export default function LoginPage() {
             {passwordReset && (
               <Alert>
                 <AlertDescription>
-                  Your password has been reset. Sign in with your new password.
+                  {t("auth.login.passwordReset")}
                 </AlertDescription>
               </Alert>
             )}
@@ -87,7 +91,7 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("common.email")}</Label>
               <Input
                 id="email"
                 type="email"
@@ -109,18 +113,18 @@ export default function LoginPage() {
                 className="h-4 w-4 rounded border border-input"
               />
               <Label htmlFor="remember-me" className="text-sm text-muted-foreground">
-                Keep me signed in
+                {t("auth.login.rememberMe")}
               </Label>
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("common.password")}</Label>
                 <Link
                   to="/forgot-password"
                   className="text-sm font-medium text-primary underline-offset-4 hover:underline"
                 >
-                  Forgot password?
+                  {t("auth.login.forgotPassword")}
                 </Link>
               </div>
               <Input
@@ -143,16 +147,16 @@ export default function LoginPage() {
               {login.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Sign in
+              {t("auth.login.submit")}
             </Button>
 
             <p className="text-center text-sm text-muted-foreground">
-              Don&apos;t have an account?{" "}
+              {t("auth.login.noAccount")}{" "}
               <Link
                 to="/register"
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
-                Create one
+                {t("auth.login.createOne")}
               </Link>
             </p>
           </form>

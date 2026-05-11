@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Plus, Loader2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ import { getErrorMessage } from "@/hooks/use-auth";
 import { formatSiteLine } from "@/lib/format";
 
 export default function SitesPage() {
+  const { t } = useTranslation();
   const companyId = useAuthStore((s) => s.companyId)!;
   const role = useAuthStore((s) => s.employeeRole);
   const queryClient = useQueryClient();
@@ -96,9 +98,9 @@ export default function SitesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Sites</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("sites.title")}</h1>
           <p className="text-muted-foreground">
-            Manage warehouses, stores, and vehicles.
+            {t("sites.description")}
           </p>
         </div>
         {canCreate && (
@@ -119,7 +121,7 @@ export default function SitesPage() {
             <DialogTrigger asChild>
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Site
+                {t("sites.add")}
               </Button>
             </DialogTrigger>
             <DialogContent
@@ -131,10 +133,9 @@ export default function SitesPage() {
               }}
             >
               <DialogHeader>
-                <DialogTitle>New Site</DialogTitle>
+                <DialogTitle>{t("sites.newTitle")}</DialogTitle>
                 <DialogDescription>
-                  Add a warehouse, store, or vehicle to your company. Vehicles
-                  can be created without an address.
+                  {t("sites.newDescription")}
                 </DialogDescription>
               </DialogHeader>
               <form
@@ -152,7 +153,7 @@ export default function SitesPage() {
                   </Alert>
                 )}
                 <div className="space-y-2">
-                  <Label>Type</Label>
+                  <Label>{t("common.type")}</Label>
                   <Select
                     value={siteType}
                     onValueChange={(v) =>
@@ -163,54 +164,54 @@ export default function SitesPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="warehouse">Warehouse</SelectItem>
-                      <SelectItem value="store">Store</SelectItem>
-                      <SelectItem value="vehicle">Vehicle</SelectItem>
+                      <SelectItem value="warehouse">{t("common.warehouse")}</SelectItem>
+                      <SelectItem value="store">{t("common.store")}</SelectItem>
+                      <SelectItem value="vehicle">{t("common.vehicle")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 {siteType !== "vehicle" && (
                   <div className="space-y-2">
-                    <Label>Address</Label>
+                    <Label>{t("common.address")}</Label>
                     <AddressAutocomplete
                       value={addressFields}
                       onChange={setAddressFields}
-                      placeholder="Search for an address..."
+                      placeholder={t("address.dialogPlaceholder")}
                     />
                   </div>
                 )}
                 {siteType === "vehicle" && (
                   <div className="space-y-3 rounded-lg border p-3">
                     <div className="space-y-2">
-                      <Label htmlFor="vin">VIN</Label>
+                      <Label htmlFor="vin">{t("sites.vin")}</Label>
                       <Input
                         id="vin"
                         value={vin}
                         onChange={(e) => setVin(e.target.value)}
-                        placeholder="Vehicle identification number"
+                        placeholder={t("onboarding.vinPlaceholder")}
                         required
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="licensePlate">License plate (optional)</Label>
+                      <Label htmlFor="licensePlate">{t("onboarding.licensePlate")}</Label>
                       <Input
                         id="licensePlate"
                         value={licensePlate}
                         onChange={(e) => setLicensePlate(e.target.value)}
-                        placeholder="Plate number"
+                        placeholder={t("onboarding.licensePlatePlaceholder")}
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="shortDescription">Short description (optional)</Label>
+                      <Label htmlFor="shortDescription">{t("onboarding.shortDescription")}</Label>
                       <Input
                         id="shortDescription"
                         value={shortDescription}
                         onChange={(e) => setShortDescription(e.target.value)}
-                        placeholder="e.g. Downtown route vehicle"
+                        placeholder={t("onboarding.shortDescriptionPlaceholder")}
                       />
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      You can assign a driver later from inside the app.
+                      {t("onboarding.driverLater")}
                     </p>
                   </div>
                 )}
@@ -226,7 +227,7 @@ export default function SitesPage() {
                   {create.isPending && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Create Site
+                  {t("sites.create")}
                 </Button>
               </form>
             </DialogContent>
@@ -236,9 +237,9 @@ export default function SitesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>All Sites</CardTitle>
+          <CardTitle>{t("sites.all")}</CardTitle>
           <CardDescription>
-            {sites.data?.data.length ?? 0} sites
+            {t("sites.count", { count: sites.data?.data.length ?? 0 })}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -248,7 +249,7 @@ export default function SitesPage() {
             </div>
           ) : sites.data?.data.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">
-              No sites yet.
+              {t("sites.noneYet")}
             </p>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -269,12 +270,12 @@ export default function SitesPage() {
                       </p>
                     )}
                     <Badge variant="secondary" className="mt-1 capitalize">
-                      {site.siteType}
+                      {t(`common.${site.siteType}`, { defaultValue: site.siteType })}
                     </Badge>
                     {site.siteType === "vehicle" && (
                       <p className="mt-1 text-sm text-muted-foreground">
-                        VIN: {site.vin ?? "—"}
-                        {site.licensePlate ? ` · Plate: ${site.licensePlate}` : ""}
+                        {t("sites.vin")}: {site.vin ?? "—"}
+                        {site.licensePlate ? ` · ${t("sites.plate")}: ${site.licensePlate}` : ""}
                         {site.shortDescription ? ` · ${site.shortDescription}` : ""}
                       </p>
                     )}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -22,15 +23,8 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useAuthStore } from "@/stores/auth-store";
 import { reportsApi, sitesApi } from "@/lib/api";
 
-const TRANSACTION_TYPE_OPTIONS = [
-  { value: "purchase", label: "Purchase" },
-  { value: "sale", label: "Sale" },
-  { value: "adjustment", label: "Adjustment" },
-  { value: "return", label: "Return" },
-  { value: "transfer", label: "Transfer" },
-];
-
 export default function TransactionsPage() {
+  const { t } = useTranslation();
   const companyId = useAuthStore((s) => s.companyId)!;
   const [filters, setFilters] = useState<Record<string, string | undefined>>({});
   const debouncedProductName = useDebouncedValue(filters.productName, 300);
@@ -44,8 +38,8 @@ export default function TransactionsPage() {
     () => [
       {
         key: "siteId",
-        label: "Site",
-        allLabel: "All sites",
+        label: t("common.site"),
+        allLabel: t("reports.allSites", { defaultValue: "All sites" }),
         width: "w-[200px]",
         options:
           sites.data?.data.map((site) => ({
@@ -55,20 +49,26 @@ export default function TransactionsPage() {
       },
       {
         key: "type",
-        label: "Type",
-        allLabel: "All types",
+        label: t("common.type"),
+        allLabel: t("reports.allTypes"),
         width: "w-[160px]",
-        options: TRANSACTION_TYPE_OPTIONS,
+        options: [
+          { value: "purchase", label: t("reports.purchase") },
+          { value: "sale", label: t("reports.sale") },
+          { value: "adjustment", label: t("reports.adjustment") },
+          { value: "return", label: t("common.return") },
+          { value: "transfer", label: t("reports.transfer") },
+        ],
       },
       {
         type: "input",
         key: "productName",
-        label: "Product Name",
-        placeholder: "Search product",
+        label: t("reports.productName"),
+        placeholder: t("reports.searchProduct"),
         width: "w-[220px]",
       },
     ],
-    [sites.data]
+    [sites.data, t]
   );
 
   const report = useQuery({
@@ -87,7 +87,7 @@ export default function TransactionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Transactions</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("nav.transactions")}</h1>
         <p className="text-muted-foreground">
           Full history of inventory movements.
         </p>
@@ -104,16 +104,16 @@ export default function TransactionsPage() {
       {report.data && (
         <div className="grid gap-4 sm:grid-cols-3">
           <StatBlock
-            label="Total Transactions"
+            label={t("reports.count")}
             value={report.data.data.summary.count}
           />
           <StatBlock
-            label="Units In"
+            label={t("reports.totalIn")}
             value={`+${report.data.data.summary.totalIn}`}
             className="text-green-600"
           />
           <StatBlock
-            label="Units Out"
+            label={t("reports.totalOut")}
             value={`-${report.data.data.summary.totalOut}`}
             className="text-red-600"
           />
@@ -122,7 +122,7 @@ export default function TransactionsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>All Transactions</CardTitle>
+          <CardTitle>{t("nav.transactions")}</CardTitle>
           <CardDescription>
             Most recent 100 transactions
           </CardDescription>
@@ -135,24 +135,24 @@ export default function TransactionsPage() {
           ) : report.data?.data.transactions.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">
               {hasActiveFilters
-                ? "No transactions match the selected filters."
-                : "No transactions yet."}
+                ? t("reports.noTransactionsFiltered")
+                : t("reports.noTransactions")}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Site</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead className="text-right">Change</TableHead>
-                  <TableHead className="text-right">Unit Price</TableHead>
+                  <TableHead>{t("common.product")}</TableHead>
+                  <TableHead>{t("common.client")}</TableHead>
+                  <TableHead>{t("common.site")}</TableHead>
+                  <TableHead>{t("common.type")}</TableHead>
+                  <TableHead className="text-right">{t("reports.quantityChange")}</TableHead>
+                  <TableHead className="text-right">{t("reports.unitPrice")}</TableHead>
                   <TableHead className="hidden sm:table-cell">By</TableHead>
                   <TableHead className="hidden md:table-cell">
-                    Reference
+                    {t("common.reference")}
                   </TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead>{t("reports.date")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -169,7 +169,7 @@ export default function TransactionsPage() {
                     <TableCell>{tx.inventory.site.address}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">
-                        {tx.transactionType}
+                        {t(`reports.${tx.transactionType}`, { defaultValue: tx.transactionType })}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">

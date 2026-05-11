@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Warehouse, Loader2, ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useForgotPassword, getErrorMessage } from "@/hooks/use-auth";
 
 export default function ForgotPasswordPage() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const forgotPassword = useForgotPassword();
 
@@ -30,9 +32,9 @@ export default function ForgotPasswordPage() {
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <Warehouse className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl">Reset your password</CardTitle>
+          <CardTitle className="text-2xl">{t("auth.forgot.title")}</CardTitle>
           <CardDescription>
-            Enter your email and we'll send you a reset link
+            {t("auth.forgot.description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -41,8 +43,7 @@ export default function ForgotPasswordPage() {
               <Alert>
                 <Mail className="h-4 w-4" />
                 <AlertDescription>
-                  If an account with that email exists, a reset link has been
-                  sent. Check your inbox and spam folder.
+                  {t("auth.forgot.success")}
                 </AlertDescription>
               </Alert>
               <Button
@@ -50,7 +51,7 @@ export default function ForgotPasswordPage() {
                 className="w-full"
                 onClick={() => forgotPassword.reset()}
               >
-                Send another link
+                {t("auth.forgot.sendAnother")}
               </Button>
               <p className="text-center text-sm text-muted-foreground">
                 <Link
@@ -58,7 +59,7 @@ export default function ForgotPasswordPage() {
                   className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
                 >
                   <ArrowLeft className="h-3 w-3" />
-                  Back to sign in
+                  {t("common.backToSignIn")}
                 </Link>
               </p>
             </div>
@@ -73,7 +74,7 @@ export default function ForgotPasswordPage() {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("common.email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -94,7 +95,7 @@ export default function ForgotPasswordPage() {
                 {forgotPassword.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Send reset link
+                {t("auth.forgot.submit")}
               </Button>
 
               <p className="text-center text-sm text-muted-foreground">
@@ -103,7 +104,7 @@ export default function ForgotPasswordPage() {
                   className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
                 >
                   <ArrowLeft className="h-3 w-3" />
-                  Back to sign in
+                  {t("common.backToSignIn")}
                 </Link>
               </p>
             </form>

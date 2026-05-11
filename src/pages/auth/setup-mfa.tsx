@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useMutation } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
 import {
   ShieldCheck,
@@ -70,16 +71,16 @@ function ChooseMethod({
   onSelect: (method: Step) => void;
   onSkip: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <CardHeader className="text-center">
         <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
           <ShieldCheck className="h-6 w-6 text-primary-foreground" />
         </div>
-        <CardTitle className="text-2xl">Secure your account</CardTitle>
+        <CardTitle className="text-2xl">{t("common.security")}</CardTitle>
         <CardDescription>
-          Add two-factor authentication for an extra layer of security.
-          You can always change this later in Settings.
+          {t("settings.securityDescription")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -91,9 +92,9 @@ function ChooseMethod({
             <Smartphone className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-medium">Authenticator app</p>
+            <p className="text-sm font-medium">{t("settings.authenticatorApp")}</p>
             <p className="text-xs text-muted-foreground">
-              Use Google Authenticator, Authy, or 1Password
+              {t("settings.authenticatorHelp")}
             </p>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -107,9 +108,9 @@ function ChooseMethod({
             <Mail className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1">
-            <p className="text-sm font-medium">Email code</p>
+            <p className="text-sm font-medium">{t("settings.emailCode")}</p>
             <p className="text-xs text-muted-foreground">
-              Receive a one-time code at your email address
+              {t("settings.emailCodeHelp")}
             </p>
           </div>
           <ArrowRight className="h-4 w-4 text-muted-foreground" />
@@ -121,7 +122,7 @@ function ChooseMethod({
             className="w-full text-muted-foreground"
             onClick={onSkip}
           >
-            Skip for now
+            {t("common.skipForNow", { defaultValue: "Skip for now" })}
           </Button>
         </div>
       </CardContent>
@@ -136,6 +137,7 @@ function TotpSetup({
   onDone: () => void;
   onBack: () => void;
 }) {
+  const { t } = useTranslation();
   const [uri, setUri] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
@@ -162,11 +164,11 @@ function TotpSetup({
   return (
     <>
       <CardHeader>
-        <CardTitle>Set up authenticator app</CardTitle>
+        <CardTitle>{t("settings.setupTotpTitle")}</CardTitle>
         <CardDescription>
           {!uri
-            ? "You'll need an authenticator app on your phone."
-            : "Scan the QR code with your app, then enter the 6-digit code."}
+            ? t("settings.authenticatorHelp")
+            : t("settings.scanQr")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -177,7 +179,7 @@ function TotpSetup({
         )}
 
         <div className="space-y-2">
-          <Label htmlFor="setup-totp-password">Confirm password</Label>
+          <Label htmlFor="setup-totp-password">{t("auth.register.confirmPassword")}</Label>
           <Input
             id="setup-totp-password"
             type="password"
@@ -204,7 +206,7 @@ function TotpSetup({
             </div>
             <div className="flex gap-2">
               <Button variant="outline" onClick={onBack} className="flex-1">
-                Back
+                {t("common.back", { defaultValue: "Back" })}
               </Button>
               <Button
                 onClick={() => setup.mutate()}
@@ -214,7 +216,7 @@ function TotpSetup({
                 {setup.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Generate QR code
+                {t("settings.generateQr", { defaultValue: "Generate QR code" })}
               </Button>
             </div>
           </>
@@ -228,7 +230,7 @@ function TotpSetup({
               and scan this code.
             </p>
             <div className="space-y-2">
-              <Label htmlFor="totp-code">Verification code</Label>
+              <Label htmlFor="totp-code">{t("auth.mfa.verificationCode")}</Label>
               <Input
                 id="totp-code"
                 type="text"
@@ -246,7 +248,7 @@ function TotpSetup({
             </div>
             <div className="flex gap-2">
               <Button variant="outline" onClick={onBack} className="flex-1">
-                Back
+                {t("common.back", { defaultValue: "Back" })}
               </Button>
               <Button
                 onClick={() => confirm.mutate()}
@@ -256,7 +258,7 @@ function TotpSetup({
                 {confirm.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Verify & enable
+                {t("auth.mfa.verify")} & {t("common.enable")}
               </Button>
             </div>
           </>
