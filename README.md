@@ -16,6 +16,7 @@ This project is a **work in progress**. Major inventory and reporting flows are 
 - **State Management:** Zustand
 - **UI:** Radix UI primitives, custom components, Tailwind-based styling
 - **Icons:** Lucide React
+- **Internationalization:** `i18next` and `react-i18next` (English and Spanish)
 - **PDF Export:** `jspdf` and `jspdf-autotable`
 - **Address Search:** Google Places (`@googlemaps/js-api-loader`)
 
@@ -31,6 +32,13 @@ This project is a **work in progress**. Major inventory and reporting flows are 
 - Inventory receive, sell, adjust, and transfer flows
 - Transactions and reports views
 - Report export to CSV and PDF
+- English and Spanish UI strings with a header language control; the choice is stored in the browser (`localStorage` key `inventra-language`) and defaults from `navigator.language` when unset
+
+## Internationalization
+
+- Copy lives in `src/locales/en.json` and `src/locales/es.json`. Add or change keys in both files when introducing new user-visible text.
+- App setup is in `src/lib/i18n.ts` (fallback language is English). `src/components/language-select.tsx` exposes the selector in the shell header.
+- No extra environment variables are required for i18n.
 
 ## Getting Started
 
@@ -79,7 +87,8 @@ inventra-ui/
 ├── src/
 │   ├── components/
 │   ├── hooks/
-│   ├── lib/
+│   ├── lib/              # includes i18n.ts
+│   ├── locales/          # en.json, es.json (translation strings)
 │   ├── pages/
 │   ├── stores/
 │   └── types/
@@ -96,4 +105,4 @@ inventra-ui/
 
 ## License
 
-Private / not yet specified
+[MIT](LICENSE)
