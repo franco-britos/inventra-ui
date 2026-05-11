@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
 import { Loader2, ShieldCheck, Smartphone, Mail } from "lucide-react";
 import {
@@ -22,38 +23,74 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuthStore } from "@/stores/auth-store";
 import { authApi, mfaApi } from "@/lib/api";
 import { getErrorMessage } from "@/hooks/use-auth";
+import { setAppLanguage, SUPPORTED_LANGUAGES, type AppLanguage } from "@/lib/i18n";
 
 export default function SettingsPage() {
+  const { t, i18n } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const role = useAuthStore((s) => s.employeeRole);
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("settings.title")}</h1>
         <p className="text-muted-foreground">
-          Account and company settings.
+          {t("settings.description")}
         </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Account</CardTitle>
-          <CardDescription>Your account details.</CardDescription>
+          <CardTitle>{t("settings.account")}</CardTitle>
+          <CardDescription>{t("settings.accountDescription")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Email</span>
+            <span className="text-sm text-muted-foreground">{t("common.email")}</span>
             <span className="text-sm font-medium">{user?.email}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Role</span>
+            <span className="text-sm text-muted-foreground">{t("common.role")}</span>
             <Badge variant="secondary" className="capitalize">
-              {role ?? "—"}
+              {role ? t(`common.${role}`, { defaultValue: role }) : "—"}
             </Badge>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("language.title")}</CardTitle>
+          <CardDescription>{t("language.description")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="max-w-xs space-y-2">
+            <Label>{t("language.label")}</Label>
+            <Select
+              value={i18n.language.startsWith("es") ? "es" : "en"}
+              onValueChange={(value) => setAppLanguage(value as AppLanguage)}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SUPPORTED_LANGUAGES.map((language) => (
+                  <SelectItem key={language.value} value={language.value}>
+                    {t(language.labelKey)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
       </Card>
@@ -66,6 +103,7 @@ export default function SettingsPage() {
 // ── MFA Security Card ────────────────────────────────────────────
 
 function MfaSecurityCard() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const { data: mfaStatus, isLoading } = useQuery({
@@ -88,7 +126,7 @@ function MfaSecurityCard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5" />
-            Security
+            {t("common.security")}
           </CardTitle>
         </CardHeader>
         <CardContent className="flex justify-center py-8">
@@ -104,11 +142,9 @@ function MfaSecurityCard() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5" />
-            Security
+            {t("common.security")}
           </CardTitle>
-          <CardDescription>
-            Manage two-factor authentication methods.
-          </CardDescription>
+          <CardDescription>{t("settings.securityDescription")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* TOTP row */}
@@ -116,21 +152,21 @@ function MfaSecurityCard() {
             <div className="flex items-center gap-3">
               <Smartphone className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-sm font-medium">Authenticator app</p>
+                <p className="text-sm font-medium">{t("settings.authenticatorApp")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Use an app like Google Authenticator or Authy
+                  {t("settings.authenticatorHelp")}
                 </p>
               </div>
             </div>
             {mfaStatus?.totpEnabled ? (
               <div className="flex items-center gap-2">
-                <Badge variant="secondary">Enabled</Badge>
+                <Badge variant="secondary">{t("common.enabled")}</Badge>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setTotpDisableOpen(true)}
                 >
-                  Disable
+                  {t("common.disable")}
                 </Button>
               </div>
             ) : (
@@ -139,7 +175,7 @@ function MfaSecurityCard() {
                 size="sm"
                 onClick={() => setTotpSetupOpen(true)}
               >
-                Set up
+                {t("settings.setup")}
               </Button>
             )}
           </div>
@@ -149,21 +185,21 @@ function MfaSecurityCard() {
             <div className="flex items-center gap-3">
               <Mail className="h-5 w-5 text-muted-foreground" />
               <div>
-                <p className="text-sm font-medium">Email code</p>
+                <p className="text-sm font-medium">{t("settings.emailCode")}</p>
                 <p className="text-xs text-muted-foreground">
-                  Receive a one-time code at your email address
+                  {t("settings.emailCodeHelp")}
                 </p>
               </div>
             </div>
             {mfaStatus?.emailEnabled ? (
               <div className="flex items-center gap-2">
-                <Badge variant="secondary">Enabled</Badge>
+                <Badge variant="secondary">{t("common.enabled")}</Badge>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setEmailDisableOpen(true)}
                 >
-                  Disable
+                  {t("common.disable")}
                 </Button>
               </div>
             ) : (
@@ -172,7 +208,7 @@ function MfaSecurityCard() {
                 size="sm"
                 onClick={() => setEmailSetupOpen(true)}
               >
-                Enable
+                {t("common.enable")}
               </Button>
             )}
           </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -76,6 +77,7 @@ export function SearchSelectInput({
   width,
   storeValue = "label",
 }: SearchSelectInputProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -100,7 +102,7 @@ export function SearchSelectInput({
     <div ref={containerRef} className={`relative ${width ?? "w-[220px]"}`}>
       <Input
         type="text"
-        placeholder={placeholder ?? "Search"}
+        placeholder={placeholder ?? t("common.search")}
         value={value ?? ""}
         onFocus={() => setOpen(true)}
         onChange={(e) => {
@@ -120,7 +122,7 @@ export function SearchSelectInput({
                 setOpen(false);
               }}
             >
-              No matches
+              {t("common.noMatches", { defaultValue: "No matches" })}
             </button>
           ) : (
             <>
@@ -133,7 +135,7 @@ export function SearchSelectInput({
                   setOpen(false);
                 }}
               >
-                All
+                {t("common.all")}
               </button>
               {filteredOptions.map((opt) => (
                 <button
@@ -158,10 +160,11 @@ export function SearchSelectInput({
 }
 
 export function FilterCard({ filters, values, onChange }: FilterCardProps) {
+  const { t } = useTranslation();
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">Filters</CardTitle>
+        <CardTitle className="text-base">{t("common.filters", { defaultValue: "Filters" })}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-wrap items-end gap-4">
         {filters.map((f) => (
@@ -212,10 +215,10 @@ export function FilterCard({ filters, values, onChange }: FilterCardProps) {
                 }
               >
                 <SelectTrigger className={f.width ?? "w-[180px]"}>
-                  <SelectValue placeholder={f.allLabel ?? "All"} />
+                  <SelectValue placeholder={f.allLabel ?? t("common.all")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">{f.allLabel ?? "All"}</SelectItem>
+                  <SelectItem value="all">{f.allLabel ?? t("common.all")}</SelectItem>
                   {f.options.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}

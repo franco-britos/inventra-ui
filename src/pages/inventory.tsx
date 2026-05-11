@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Loader2, ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal, ArrowRightLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +45,7 @@ import { getErrorMessage } from "@/hooks/use-auth";
 type ModalType = "receive" | "sell" | "adjust" | "transfer" | null;
 
 export default function InventoryPage() {
+  const { t } = useTranslation();
   const companyId = useAuthStore((s) => s.companyId)!;
   const queryClient = useQueryClient();
   const [modal, setModal] = useState<ModalType>(null);
@@ -69,8 +71,8 @@ export default function InventoryPage() {
     () => [
       {
         key: "siteId",
-        label: "Site",
-        allLabel: "All sites",
+        label: t("common.site"),
+        allLabel: t("reports.allSites", { defaultValue: "All sites" }),
         width: "w-[200px]",
         options:
           sites.data?.data.map((site) => ({
@@ -81,8 +83,8 @@ export default function InventoryPage() {
       {
         type: "search-select",
         key: "productName",
-        label: "Product Name",
-        placeholder: "Search or select product",
+        label: t("products.productNameFilter"),
+        placeholder: t("products.productSearchPlaceholder"),
         width: "w-[220px]",
         options:
           products.data?.data.map((p) => ({
@@ -262,20 +264,20 @@ export default function InventoryPage() {
 
   const modalConfig = {
     receive: {
-      title: "Receive Stock",
-      description: "Record incoming stock from a purchase.",
+      title: t("inventory.receiveTitle"),
+      description: t("inventory.receiveDescription"),
     },
     sell: {
-      title: "Record Sale",
-      description: "Deduct stock for a sale.",
+      title: t("inventory.sellTitle"),
+      description: t("inventory.sellDescription"),
     },
     adjust: {
-      title: "Adjust Stock",
-      description: "Manual adjustment, return, or correction.",
+      title: t("inventory.adjustTitle"),
+      description: t("inventory.adjustDescription"),
     },
     transfer: {
-      title: "Transfer Stock",
-      description: "Move stock from one site to another.",
+      title: t("inventory.transferTitle"),
+      description: t("inventory.transferDescription"),
     },
   };
 
@@ -306,25 +308,25 @@ export default function InventoryPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Inventory</h1>
-          <p className="text-muted-foreground">Track stock across sites.</p>
+          <h1 className="text-2xl font-bold tracking-tight">{t("inventory.title")}</h1>
+          <p className="text-muted-foreground">{t("inventory.description")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setModal("receive")}>
             <ArrowDownToLine className="mr-2 h-4 w-4" />
-            Receive
+            {t("inventory.receive")}
           </Button>
           <Button variant="secondary" onClick={() => setModal("sell")}>
             <ArrowUpFromLine className="mr-2 h-4 w-4" />
-            Sell
+            {t("inventory.sell")}
           </Button>
           <Button variant="outline" onClick={() => setModal("transfer")}>
             <ArrowRightLeft className="mr-2 h-4 w-4" />
-            Transfer
+            {t("inventory.transfer")}
           </Button>
           <Button variant="outline" onClick={() => setModal("adjust")}>
             <SlidersHorizontal className="mr-2 h-4 w-4" />
-            Adjust
+            {t("inventory.adjust")}
           </Button>
         </div>
       </div>
@@ -340,9 +342,9 @@ export default function InventoryPage() {
       {/* Inventory table */}
       <Card>
         <CardHeader>
-          <CardTitle>Current Stock</CardTitle>
+          <CardTitle>{t("inventory.currentStock")}</CardTitle>
           <CardDescription>
-            {filteredInventory.length} inventory records
+            {t("inventory.records", { count: filteredInventory.length })}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -353,18 +355,18 @@ export default function InventoryPage() {
           ) : filteredInventory.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">
               {hasInventoryFilters
-                ? "No inventory records match the selected filters."
-                : "No inventory records yet. Receive some stock to get started."}
+                ? t("inventory.noFiltered")
+                : t("inventory.noneYet")}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
+                  <TableHead>{t("common.product")}</TableHead>
                   <TableHead>SKU</TableHead>
-                  <TableHead>Site</TableHead>
-                  <TableHead className="text-right">Quantity</TableHead>
-                  <TableHead className="text-right">Value</TableHead>
+                  <TableHead>{t("common.site")}</TableHead>
+                  <TableHead className="text-right">{t("common.quantity")}</TableHead>
+                  <TableHead className="text-right">{t("common.value")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -428,7 +430,7 @@ export default function InventoryPage() {
                 {/* Transaction type for adjust */}
                 {modal === "adjust" && (
                   <div className="space-y-2">
-                    <Label>Transaction type</Label>
+                    <Label>{t("inventory.transactionType")}</Label>
                     <Select
                       value={form.adjustType}
                       onValueChange={(v) =>
@@ -442,8 +444,8 @@ export default function InventoryPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="adjustment">Adjustment</SelectItem>
-                        <SelectItem value="return">Return</SelectItem>
+                        <SelectItem value="adjustment">{t("inventory.adjustment")}</SelectItem>
+                        <SelectItem value="return">{t("common.return")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -451,13 +453,13 @@ export default function InventoryPage() {
 
                 {/* Product (all modals) */}
                 <div className="space-y-2">
-                  <Label>Product</Label>
+                  <Label>{t("common.product")}</Label>
                   <Select
                     value={form.productId}
                     onValueChange={(v) => setForm({ ...form, productId: v })}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select product" />
+                      <SelectValue placeholder={t("inventory.selectProduct")} />
                     </SelectTrigger>
                     <SelectContent>
                       {products.data?.data.map((p) => (
@@ -472,7 +474,7 @@ export default function InventoryPage() {
                 {/* Site (receive/sell/adjust) or Source site (transfer) */}
                 {modal !== "transfer" ? (
                   <div className="space-y-2">
-                    <Label>Site</Label>
+                    <Label>{t("common.site")}</Label>
                     <Select
                       value={form.siteId}
                       onValueChange={(v) =>
@@ -480,7 +482,7 @@ export default function InventoryPage() {
                       }
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select site" />
+                        <SelectValue placeholder={t("inventory.selectSite")} />
                       </SelectTrigger>
                       <SelectContent>
                         {sites.data?.data.map((site) => (
@@ -494,7 +496,7 @@ export default function InventoryPage() {
                 ) : (
                   <>
                     <div className="space-y-2">
-                      <Label>From site</Label>
+                      <Label>{t("inventory.fromSite")}</Label>
                       <Select
                         value={form.siteId}
                         onValueChange={(v) =>
@@ -502,7 +504,7 @@ export default function InventoryPage() {
                         }
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select source" />
+                          <SelectValue placeholder={t("inventory.selectSource")} />
                         </SelectTrigger>
                         <SelectContent>
                           {sites.data?.data.map((site) => (
@@ -514,7 +516,7 @@ export default function InventoryPage() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label>To site</Label>
+                      <Label>{t("inventory.toSite")}</Label>
                       <Select
                         value={form.toSiteId}
                         onValueChange={(v) =>
@@ -522,7 +524,7 @@ export default function InventoryPage() {
                         }
                       >
                         <SelectTrigger>
-                          <SelectValue placeholder="Select destination" />
+                          <SelectValue placeholder={t("inventory.selectDestination")} />
                         </SelectTrigger>
                         <SelectContent>
                           {sites.data?.data
@@ -540,7 +542,7 @@ export default function InventoryPage() {
 
                 {modal === "sell" && (
                   <div className="space-y-2">
-                    <Label>Client (Store ID)</Label>
+                    <Label>{t("inventory.clientStoreId")}</Label>
                     <SearchSelectInput
                       value={clientSearch}
                       onChange={(value) => {
@@ -551,16 +553,16 @@ export default function InventoryPage() {
                           clientId: selected?.value ?? "",
                         });
                       }}
-                      placeholder="Search by store ID"
+                      placeholder={t("inventory.clientSearch")}
                       options={clientOptions}
                       storeValue="label"
                       width="w-full"
                     />
                     {clients.isFetching && (
-                      <p className="text-xs text-muted-foreground">Searching clients...</p>
+                      <p className="text-xs text-muted-foreground">{t("inventory.searchingClients")}</p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      Required for sale transactions.
+                      {t("inventory.clientRequired")}
                     </p>
                   </div>
                 )}
@@ -568,8 +570,8 @@ export default function InventoryPage() {
                 {/* Quantity */}
                 <div className="space-y-2">
                   <Label>
-                    Quantity
-                    {modal === "adjust" ? " (use negative to decrease)" : ""}
+                    {t("common.quantity")}
+                    {modal === "adjust" ? t("inventory.quantityDecrease") : ""}
                   </Label>
                   <Input
                     type="number"
@@ -585,7 +587,7 @@ export default function InventoryPage() {
                 {/* Unit cost (receive) */}
                 {modal === "receive" && (
                   <div className="space-y-2">
-                    <Label>Unit cost</Label>
+                    <Label>{t("inventory.unitCost")}</Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -604,7 +606,7 @@ export default function InventoryPage() {
                 {modal === "sell" && (
                   <>
                     <div className="space-y-2">
-                      <Label>Unit price</Label>
+                      <Label>{t("inventory.unitPrice")}</Label>
                       <div className="flex items-center gap-2">
                         <Input
                           type="text"
@@ -614,7 +616,7 @@ export default function InventoryPage() {
                               ? `$${Number(selectedProduct.price).toFixed(2)}`
                               : ""
                           }
-                          placeholder="Select a product"
+                          placeholder={t("inventory.selectProductPlaceholder")}
                           className="bg-muted"
                         />
                         {showDiscount &&
@@ -639,14 +641,14 @@ export default function InventoryPage() {
                         ) : (
                           <ChevronDown className="h-4 w-4" />
                         )}
-                        {showDiscount ? "Hide discount" : "Apply a discount"}
+                        {showDiscount ? t("inventory.hideDiscount") : t("inventory.applyDiscount")}
                       </button>
 
                       {showDiscount && (
                         <div className="space-y-3 rounded-md border p-3">
                           <div className="flex gap-2">
                             <div className="flex-1 space-y-1">
-                              <Label className="text-xs">Type</Label>
+                              <Label className="text-xs">{t("inventory.discountType")}</Label>
                               <Select
                                 value={discountMode}
                                 onValueChange={(v) =>
@@ -658,16 +660,16 @@ export default function InventoryPage() {
                                 </SelectTrigger>
                                 <SelectContent>
                                   <SelectItem value="percent">
-                                    Percentage (%)
+                                    {t("inventory.percentage")}
                                   </SelectItem>
                                   <SelectItem value="dollar">
-                                    Fixed ($)
+                                    {t("inventory.fixed")}
                                   </SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
                             <div className="flex-1 space-y-1">
-                              <Label className="text-xs">Applied to</Label>
+                              <Label className="text-xs">{t("inventory.appliedTo")}</Label>
                               <Select
                                 value={discountScope}
                                 onValueChange={(v) =>
@@ -681,10 +683,10 @@ export default function InventoryPage() {
                                 </SelectTrigger>
                                 <SelectContent>
                                   <SelectItem value="per_unit">
-                                    Per unit
+                                    {t("inventory.perUnit")}
                                   </SelectItem>
                                   <SelectItem value="whole_order">
-                                    Whole order
+                                    {t("inventory.wholeOrder")}
                                   </SelectItem>
                                 </SelectContent>
                               </Select>
@@ -692,7 +694,7 @@ export default function InventoryPage() {
                           </div>
                           <div className="space-y-1">
                             <Label className="text-xs">
-                              Discount{" "}
+                              {t("inventory.discount")}{" "}
                               {discountMode === "percent" ? "(%)" : "($)"}
                             </Label>
                             <Input
@@ -713,7 +715,7 @@ export default function InventoryPage() {
                           </div>
                           {effectiveUnitCost != null && selectedProduct && (
                             <p className="text-xs text-muted-foreground">
-                              Effective unit price:{" "}
+                              {t("inventory.effectiveUnitPrice")}{" "}
                               <span className="font-medium text-foreground">
                                 ${effectiveUnitCost.toFixed(2)}
                               </span>
@@ -721,12 +723,12 @@ export default function InventoryPage() {
                                 Number(selectedProduct.price) && (
                                 <>
                                   {" "}
-                                  (saving $
-                                  {(
-                                    Number(selectedProduct.price) -
-                                    effectiveUnitCost
-                                  ).toFixed(2)}{" "}
-                                  per unit)
+                                  ({t("inventory.savingPerUnit", {
+                                    amount: (
+                                      Number(selectedProduct.price) -
+                                      effectiveUnitCost
+                                    ).toFixed(2),
+                                  })})
                                 </>
                               )}
                             </p>
@@ -740,12 +742,12 @@ export default function InventoryPage() {
                 {/* Reason (adjust only) */}
                 {modal === "adjust" && (
                   <div className="space-y-2">
-                    <Label>Reason (optional)</Label>
+                    <Label>{t("inventory.reasonOptional")}</Label>
                     <Input
                       placeholder={
                         form.adjustType === "return"
-                          ? "Defective, wrong item, etc."
-                          : "Damaged, miscounted, etc."
+                          ? t("inventory.returnReasonPlaceholder")
+                          : t("inventory.adjustReasonPlaceholder")
                       }
                       value={form.reason}
                       onChange={(e) =>
@@ -759,9 +761,9 @@ export default function InventoryPage() {
                 <div className="space-y-2">
                   <Label>
                     {modal === "adjust" || modal === "transfer"
-                      ? "Notes"
-                      : "Reference"}{" "}
-                    (optional)
+                      ? t("common.notes")
+                      : t("common.reference")}{" "}
+                    ({t("common.optional")})
                   </Label>
                   <Input
                     placeholder={
@@ -769,7 +771,7 @@ export default function InventoryPage() {
                         ? "PO-001"
                         : modal === "sell"
                           ? "INV-001"
-                          : "Additional notes"
+                          : t("inventory.additionalNotes")
                     }
                     value={
                       modal === "adjust" || modal === "transfer"
@@ -787,12 +789,12 @@ export default function InventoryPage() {
                   />
                   {modal === "receive" && (
                     <p className="text-xs text-muted-foreground">
-                      E.g. purchase order, invoice, or tracking number
+                      {t("inventory.receiveHelp")}
                     </p>
                   )}
                   {modal === "sell" && (
                     <p className="text-xs text-muted-foreground">
-                      E.g. invoice or order number
+                      {t("inventory.sellHelp")}
                     </p>
                   )}
                 </div>
@@ -809,12 +811,12 @@ export default function InventoryPage() {
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
                   {modal === "receive"
-                    ? "Receive Stock"
+                    ? t("inventory.receiveTitle")
                     : modal === "sell"
-                      ? "Record Sale"
+                      ? t("inventory.sellTitle")
                       : modal === "transfer"
-                        ? "Transfer Stock"
-                        : "Adjust Stock"}
+                        ? t("inventory.transferTitle")
+                        : t("inventory.adjustTitle")}
                 </Button>
               </form>
             </>

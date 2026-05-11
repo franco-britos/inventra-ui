@@ -1,4 +1,5 @@
 import { NavLink } from "react-router";
+import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
   Package,
@@ -13,15 +14,15 @@ import {
 import { cn } from "@/lib/utils";
 
 const navItems = [
-  { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/products", icon: Package, label: "Products" },
-  { to: "/inventory", icon: Warehouse, label: "Inventory" },
-  { to: "/transactions", icon: ArrowRightLeft, label: "Transactions" },
-  { to: "/reports", icon: BarChart3, label: "Reports" },
-  { to: "/sites", icon: MapPin, label: "Sites" },
-  { to: "/clients", icon: Building2, label: "Clients" },
-  { to: "/team", icon: Users, label: "Team" },
-  { to: "/settings", icon: Settings, label: "Settings" },
+  { to: "/dashboard", icon: LayoutDashboard, labelKey: "nav.dashboard" },
+  { to: "/products", icon: Package, labelKey: "nav.products" },
+  { to: "/inventory", icon: Warehouse, labelKey: "nav.inventory" },
+  { to: "/transactions", icon: ArrowRightLeft, labelKey: "nav.transactions" },
+  { to: "/reports", icon: BarChart3, labelKey: "nav.reports" },
+  { to: "/sites", icon: MapPin, labelKey: "nav.sites" },
+  { to: "/clients", icon: Building2, labelKey: "nav.clients" },
+  { to: "/team", icon: Users, labelKey: "nav.team" },
+  { to: "/settings", icon: Settings, labelKey: "nav.settings" },
 ];
 
 interface SidebarProps {
@@ -29,6 +30,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onNavigate }: SidebarProps) {
+  const { t } = useTranslation();
+
   return (
     <aside className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       {/* Logo */}
@@ -54,7 +57,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             }
           >
             <item.icon className="h-4 w-4 shrink-0" />
-            {item.label}
+            {t(item.labelKey)}
           </NavLink>
         ))}
       </nav>

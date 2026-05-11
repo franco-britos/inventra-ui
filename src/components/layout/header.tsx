@@ -1,4 +1,5 @@
 import { Menu, LogOut } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -16,6 +17,7 @@ interface HeaderProps {
 }
 
 export function Header({ onMenuClick }: HeaderProps) {
+  const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const logout = useLogout();
 
@@ -33,7 +35,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         onClick={onMenuClick}
       >
         <Menu className="h-5 w-5" />
-        <span className="sr-only">Toggle menu</span>
+        <span className="sr-only">{t("nav.toggleMenu")}</span>
       </Button>
 
       <div className="flex-1" />
@@ -51,13 +53,13 @@ export function Header({ onMenuClick }: HeaderProps) {
           <div className="flex items-center gap-2 p-2">
             <div className="flex flex-col space-y-0.5">
               <p className="text-sm font-medium">{user?.email}</p>
-              <p className="text-xs text-muted-foreground">Logged in</p>
+              <p className="text-xs text-muted-foreground">{t("nav.loggedIn")}</p>
             </div>
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={logout}>
             <LogOut className="mr-2 h-4 w-4" />
-            Log out
+            {t("nav.logout")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

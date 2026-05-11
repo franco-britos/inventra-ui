@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { Loader2, AlertTriangle, BarChart3, ArrowRightLeft, FileDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ type ReportTab = "stock" | "lowstock" | "transactions";
 const VALID_TABS: ReportTab[] = ["stock", "lowstock", "transactions"];
 
 export default function ReportsPage() {
+  const { t } = useTranslation();
   const companyId = useAuthStore((s) => s.companyId)!;
   const [searchParams, setSearchParams] = useSearchParams();
   const paramTab = searchParams.get("tab") as ReportTab | null;
@@ -44,9 +46,9 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Reports</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t("reports.title")}</h1>
         <p className="text-muted-foreground">
-          Insights into your inventory data.
+          {t("reports.description")}
         </p>
       </div>
 
@@ -56,19 +58,19 @@ export default function ReportsPage() {
           active={tab === "stock"}
           onClick={() => setTab("stock")}
           icon={BarChart3}
-          label="Stock by Site"
+          label={t("reports.stockBySite")}
         />
         <TabButton
           active={tab === "lowstock"}
           onClick={() => setTab("lowstock")}
           icon={AlertTriangle}
-          label="Low Stock"
+          label={t("reports.lowStock")}
         />
         <TabButton
           active={tab === "transactions"}
           onClick={() => setTab("transactions")}
           icon={ArrowRightLeft}
-          label="Transaction History"
+          label={t("reports.transactionHistory")}
         />
       </div>
 
@@ -108,6 +110,7 @@ function TabButton({
 // ── Stock by Site ─────────────────────────────────────────────────
 
 function StockBySite({ companyId }: { companyId: string }) {
+  const { t } = useTranslation();
   const report = useQuery({
     queryKey: ["report-stock-by-site", companyId],
     queryFn: () => reportsApi.stockBySite(companyId),
@@ -134,7 +137,7 @@ function StockBySite({ companyId }: { companyId: string }) {
               </div>
               <div className="text-right">
                 <p className="text-lg font-bold">
-                  {group.totalItems.toLocaleString()} units
+                  {group.totalItems.toLocaleString()} {t("common.units")}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   ${group.totalValue.toLocaleString()}
@@ -146,10 +149,10 @@ function StockBySite({ companyId }: { companyId: string }) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
+                  <TableHead>{t("common.product")}</TableHead>
                   <TableHead>SKU</TableHead>
-                  <TableHead className="text-right">Qty</TableHead>
-                  <TableHead className="text-right">Value</TableHead>
+                  <TableHead className="text-right">{t("reports.qty")}</TableHead>
+                  <TableHead className="text-right">{t("common.value")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -174,7 +177,7 @@ function StockBySite({ companyId }: { companyId: string }) {
       ))}
       {report.data?.data.length === 0 && (
         <p className="py-8 text-center text-muted-foreground">
-          No inventory data yet.
+          {t("reports.noInventory")}
         </p>
       )}
     </div>
@@ -184,6 +187,7 @@ function StockBySite({ companyId }: { companyId: string }) {
 // ── Low Stock ─────────────────────────────────────────────────────
 
 function LowStockReport({ companyId }: { companyId: string }) {
+  const { t } = useTranslation();
   const [filters, setFilters] = useState<Record<string, string | undefined>>(
     {}
   );
@@ -197,8 +201,8 @@ function LowStockReport({ companyId }: { companyId: string }) {
     () => [
       {
         key: "siteId",
-        label: "Site",
-        allLabel: "All sites",
+        label: t("common.site"),
+        allLabel: t("reports.allSites", { defaultValue: "All sites" }),
         width: "w-[200px]",
         options:
           sites.data?.data.map((site) => ({
@@ -209,16 +213,16 @@ function LowStockReport({ companyId }: { companyId: string }) {
       {
         type: "input",
         key: "threshold",
-        label: "Threshold override",
+        label: t("reports.thresholdOverride"),
         inputType: "number",
-        placeholder: "Per product",
+        placeholder: t("reports.perProduct"),
         min: "0",
         max: "99999",
         step: "1",
         width: "w-[130px]",
       },
     ],
-    [sites.data]
+    [sites.data, t]
   );
 
   const threshold = filters.threshold ? parseInt(filters.threshold) : undefined;
@@ -243,14 +247,16 @@ function LowStockReport({ companyId }: { companyId: string }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-destructive" />
-            Low Stock Items
+            {t("reports.lowStockItems")}
           </CardTitle>
           <CardDescription>
-            {report.data?.data.count ?? 0} item
-            {(report.data?.data.count ?? 0) !== 1 && "s"} at or below{" "}
-            {threshold != null
-              ? `${threshold} units (global override)`
-              : "each product\u2019s alert threshold"}
+            {t("reports.lowStockCount", {
+              count: report.data?.data.count ?? 0,
+              threshold:
+                threshold != null
+                  ? t("reports.globalOverride", { threshold })
+                  : t("reports.productThreshold"),
+            })}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -258,17 +264,17 @@ function LowStockReport({ companyId }: { companyId: string }) {
             <LoadingSpinner />
           ) : report.data?.data.items.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">
-              No low stock items. Everything looks good!
+              {t("reports.noLowStock")}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
+                  <TableHead>{t("common.product")}</TableHead>
                   <TableHead>SKU</TableHead>
-                  <TableHead>Site</TableHead>
-                  <TableHead className="text-right">Threshold</TableHead>
-                  <TableHead className="text-right">Quantity</TableHead>
+                  <TableHead>{t("common.site")}</TableHead>
+                  <TableHead className="text-right">{t("common.threshold")}</TableHead>
+                  <TableHead className="text-right">{t("common.quantity")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -306,15 +312,8 @@ function LowStockReport({ companyId }: { companyId: string }) {
 
 // ── Transaction History ───────────────────────────────────────────
 
-const TRANSACTION_TYPE_OPTIONS = [
-  { value: "purchase", label: "Purchase" },
-  { value: "sale", label: "Sale" },
-  { value: "adjustment", label: "Adjustment" },
-  { value: "return", label: "Return" },
-  { value: "transfer", label: "Transfer" },
-];
-
 function TransactionHistory({ companyId }: { companyId: string }) {
+  const { t } = useTranslation();
   const [filters, setFilters] = useState<Record<string, string | undefined>>(
     {}
   );
@@ -330,8 +329,8 @@ function TransactionHistory({ companyId }: { companyId: string }) {
     () => [
       {
         key: "siteId",
-        label: "Site",
-        allLabel: "All sites",
+        label: t("common.site"),
+        allLabel: t("reports.allSites", { defaultValue: "All sites" }),
         width: "w-[200px]",
         options:
           sites.data?.data.map((site) => ({
@@ -341,22 +340,28 @@ function TransactionHistory({ companyId }: { companyId: string }) {
       },
       {
         key: "type",
-        label: "Type",
-        allLabel: "All types",
+        label: t("common.type"),
+        allLabel: t("reports.allTypes"),
         width: "w-[160px]",
-        options: TRANSACTION_TYPE_OPTIONS,
+        options: [
+          { value: "purchase", label: t("reports.purchase") },
+          { value: "sale", label: t("reports.sale") },
+          { value: "adjustment", label: t("reports.adjustment") },
+          { value: "return", label: t("common.return") },
+          { value: "transfer", label: t("reports.transfer") },
+        ],
       },
       {
         type: "input",
         key: "productName",
-        label: "Product Name",
-        placeholder: "Search product",
+        label: t("reports.productName"),
+        placeholder: t("reports.searchProduct"),
         width: "w-[220px]",
       },
       {
         type: "input",
         key: "from",
-        label: "From",
+        label: t("reports.from"),
         inputType: "text",
         placeholder: "YYYY-MM-DD",
         width: "w-[150px]",
@@ -364,7 +369,7 @@ function TransactionHistory({ companyId }: { companyId: string }) {
       {
         type: "input",
         key: "to",
-        label: "To",
+        label: t("reports.to"),
         inputType: "text",
         placeholder: "YYYY-MM-DD",
         width: "w-[150px]",
@@ -372,12 +377,12 @@ function TransactionHistory({ companyId }: { companyId: string }) {
       {
         type: "input",
         key: "transactionId",
-        label: "Transaction ID",
-        placeholder: "Single transaction UUID",
+        label: t("reports.transactionId"),
+        placeholder: t("reports.transactionIdPlaceholder"),
         width: "w-[260px]",
       },
     ],
-    [sites.data]
+    [sites.data, t]
   );
 
   const fromParam =
@@ -474,28 +479,28 @@ function TransactionHistory({ companyId }: { companyId: string }) {
     const { transactions } = report.data.data;
 
     const lines: string[] = [];
-    lines.push("Transaction Report");
-    lines.push(`Generated At,${new Date().toISOString()}`);
-    lines.push(`Count,${summary.count}`);
-    lines.push(`Total In,${summary.totalIn}`);
-    lines.push(`Total Out,${summary.totalOut}`);
-    lines.push(`Net Stock Change,${summary.netStockChange}`);
-    lines.push(`Revenue,${summary.revenue.toFixed(2)}`);
-    lines.push(`COGS,${summary.purchaseCost.toFixed(2)}`);
-    lines.push(`Gross Profit,${summary.grossProfit.toFixed(2)}`);
+    lines.push(t("reports.transactionHistory"));
+    lines.push(`${t("reports.generatedAt")},${new Date().toISOString()}`);
+    lines.push(`${t("reports.count")},${summary.count}`);
+    lines.push(`${t("reports.totalIn")},${summary.totalIn}`);
+    lines.push(`${t("reports.totalOut")},${summary.totalOut}`);
+    lines.push(`${t("reports.netStockChange")},${summary.netStockChange}`);
+    lines.push(`${t("reports.revenue")},${summary.revenue.toFixed(2)}`);
+    lines.push(`${t("reports.cogs")},${summary.purchaseCost.toFixed(2)}`);
+    lines.push(`${t("reports.grossProfit")},${summary.grossProfit.toFixed(2)}`);
     lines.push("");
     lines.push(
       [
-        "Transaction ID",
-        "Date",
-        "Type",
-        "Product",
+        t("reports.transactionId"),
+        t("reports.date"),
+        t("common.type"),
+        t("common.product"),
         "SKU",
-        "Client",
-        "Site",
-        "Quantity Change",
-        "Unit Price",
-        "Reference",
+        t("common.client"),
+        t("common.site"),
+        t("reports.quantityChange"),
+        t("reports.unitPrice"),
+        t("common.reference"),
       ].join(",")
     );
 
@@ -543,13 +548,13 @@ function TransactionHistory({ companyId }: { companyId: string }) {
     const doc = new jsPDF({ orientation: "landscape" });
 
     doc.setFontSize(14);
-    doc.text("Transaction Report", 14, 16);
+    doc.text(t("reports.transactionHistory"), 14, 16);
     doc.setFontSize(10);
-    doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 22);
+    doc.text(`${t("reports.generated")}: ${new Date().toLocaleString()}`, 14, 22);
     doc.text(
-      `Count: ${summary.count} | Net Stock: ${summary.netStockChange} | Revenue: ${toCurrency(
+      `${t("reports.count")}: ${summary.count} | ${t("reports.netStock")}: ${summary.netStockChange} | ${t("reports.revenue")}: ${toCurrency(
         summary.revenue
-      )} | COGS: ${toCurrency(summary.purchaseCost)} | Gross Profit: ${toCurrency(
+      )} | ${t("reports.cogs")}: ${toCurrency(summary.purchaseCost)} | ${t("reports.grossProfit")}: ${toCurrency(
         summary.grossProfit
       )}`,
       14,
@@ -559,16 +564,16 @@ function TransactionHistory({ companyId }: { companyId: string }) {
     autoTable(doc, {
       startY: 34,
       head: [[
-        "Transaction ID",
-        "Date",
-        "Type",
-        "Product",
+        t("reports.transactionId"),
+        t("reports.date"),
+        t("common.type"),
+        t("common.product"),
         "SKU",
-        "Client",
-        "Site",
-        "Qty",
-        "Unit Price",
-        "Reference",
+        t("common.client"),
+        t("common.site"),
+        t("reports.qty"),
+        t("reports.unitPrice"),
+        t("common.reference"),
       ]],
       body: transactions.map((tx) => [
         tx.id,
@@ -605,10 +610,10 @@ function TransactionHistory({ companyId }: { companyId: string }) {
         <CardHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <CardTitle>Transaction History</CardTitle>
+              <CardTitle>{t("reports.transactionHistory")}</CardTitle>
               {report.data && (
                 <CardDescription>
-                  {summary.count} transactions in range
+                  {t("reports.transactionsInRange", { count: summary.count })}
                 </CardDescription>
               )}
             </div>
@@ -621,7 +626,7 @@ function TransactionHistory({ companyId }: { companyId: string }) {
                 disabled={!report.data || report.data.data.transactions.length === 0}
               >
                 <FileDown className="mr-2 h-4 w-4" />
-                Export CSV
+                {t("reports.exportCsv")}
               </Button>
               <Button
                 type="button"
@@ -631,7 +636,7 @@ function TransactionHistory({ companyId }: { companyId: string }) {
                 disabled={!report.data || report.data.data.transactions.length === 0}
               >
                 <FileDown className="mr-2 h-4 w-4" />
-                Export PDF
+                {t("reports.exportPdf")}
               </Button>
             </div>
           </div>
@@ -641,8 +646,8 @@ function TransactionHistory({ companyId }: { companyId: string }) {
             <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardHeader className="pb-2">
-                  <CardDescription title="Sum of sale transaction amounts (quantity sold × sale unit price) for the current filters/date range.">
-                    Revenue
+                  <CardDescription title={t("reports.revenueTitle")}>
+                    {t("reports.revenue")}
                   </CardDescription>
                   <CardTitle className="text-lg">
                     ${summary.revenue.toFixed(2)}
@@ -651,8 +656,8 @@ function TransactionHistory({ companyId }: { companyId: string }) {
               </Card>
               <Card>
                 <CardHeader className="pb-2">
-                  <CardDescription title="Cost of goods sold for sold units in the current filters/date range, using weighted-average cost captured at sale time.">
-                    COGS
+                  <CardDescription title={t("reports.cogsTitle")}>
+                    {t("reports.cogs")}
                   </CardDescription>
                   <CardTitle className="text-lg">
                     ${summary.purchaseCost.toFixed(2)}
@@ -661,8 +666,8 @@ function TransactionHistory({ companyId }: { companyId: string }) {
               </Card>
               <Card>
                 <CardHeader className="pb-2">
-                  <CardDescription title="Revenue minus COGS for the currently displayed report scope.">
-                    Gross Profit
+                  <CardDescription title={t("reports.grossProfitTitle")}>
+                    {t("reports.grossProfit")}
                   </CardDescription>
                   <CardTitle
                     className={`text-lg ${
@@ -677,8 +682,8 @@ function TransactionHistory({ companyId }: { companyId: string }) {
               </Card>
               <Card>
                 <CardHeader className="pb-2">
-                  <CardDescription title="Total quantity in minus total quantity out for the current filters/date range.">
-                    Net Stock Change
+                  <CardDescription title={t("reports.netStockTitle")}>
+                    {t("reports.netStockChange")}
                   </CardDescription>
                   <CardTitle className="text-lg">
                     {summary.netStockChange > 0 ? "+" : ""}
@@ -693,21 +698,21 @@ function TransactionHistory({ companyId }: { companyId: string }) {
           ) : report.data?.data.transactions.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">
               {hasActiveFilters
-                ? "No transactions match the selected filters."
-                : "No transactions found."}
+                ? t("reports.noTransactionsFiltered")
+                : t("reports.noTransactions")}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Product</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Site</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead className="text-right">Change in Inventory</TableHead>
-                  <TableHead className="text-right">Unit Price</TableHead>
+                  <TableHead>{t("common.product")}</TableHead>
+                  <TableHead>{t("common.client")}</TableHead>
+                  <TableHead>{t("common.site")}</TableHead>
+                  <TableHead>{t("common.type")}</TableHead>
+                  <TableHead className="text-right">{t("reports.changeInInventory")}</TableHead>
+                  <TableHead className="text-right">{t("reports.unitPrice")}</TableHead>
                   <TableHead className="hidden sm:table-cell">
-                    Date
+                    {t("reports.date")}
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -725,7 +730,7 @@ function TransactionHistory({ companyId }: { companyId: string }) {
                     <TableCell>{tx.inventory.site.address}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="capitalize">
-                        {tx.transactionType}
+                        {t(`reports.${tx.transactionType}`, { defaultValue: tx.transactionType })}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">

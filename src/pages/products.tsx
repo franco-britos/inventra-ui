@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import {
   Plus,
   Loader2,
@@ -55,6 +56,7 @@ import type { Product } from "@/types/api";
 const EMPTY_FORM = { productName: "", sku: "", price: "", description: "", lowStockThreshold: "10" };
 
 export default function ProductsPage() {
+  const { t } = useTranslation();
   const companyId = useAuthStore((s) => s.companyId)!;
   const queryClient = useQueryClient();
 
@@ -178,8 +180,8 @@ export default function ProductsPage() {
       {
         type: "search-select",
         key: "productName",
-        label: "Product Name",
-        placeholder: "Search or select product",
+        label: t("products.productNameFilter"),
+        placeholder: t("products.productSearchPlaceholder"),
         width: "w-[220px]",
         options: baseProducts.map((p) => ({
           value: p.id,
@@ -200,9 +202,9 @@ export default function ProductsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Products</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t("products.title")}</h1>
           <p className="text-muted-foreground">
-            Manage your product catalog.
+            {t("products.description")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -213,7 +215,7 @@ export default function ProductsPage() {
               onClick={() => setShowArchived(!showArchived)}
             >
               <Archive className="mr-2 h-4 w-4" />
-              {showArchived ? "Hide archived" : `Show archived (${archivedProducts.length})`}
+              {showArchived ? t("products.hideArchived") : t("products.showArchived", { count: archivedProducts.length })}
             </Button>
           )}
           <Dialog
@@ -229,14 +231,14 @@ export default function ProductsPage() {
             <DialogTrigger asChild>
               <Button>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Product
+                {t("products.add")}
               </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
-                <DialogTitle>New Product</DialogTitle>
+                <DialogTitle>{t("products.newTitle")}</DialogTitle>
                 <DialogDescription>
-                  Add a new product to your catalog.
+                  {t("products.newDescription")}
                 </DialogDescription>
               </DialogHeader>
               <ProductForm
@@ -245,7 +247,7 @@ export default function ProductsPage() {
                 onSubmit={handleCreateSubmit}
                 error={create.isError ? create.error : null}
                 pending={create.isPending}
-                submitLabel="Create Product"
+                submitLabel={t("products.create")}
               />
             </DialogContent>
           </Dialog>
@@ -262,10 +264,10 @@ export default function ProductsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{showArchived ? "All Products" : "Active Products"}</CardTitle>
+          <CardTitle>{showArchived ? t("products.allProducts") : t("products.activeProducts")}</CardTitle>
           <CardDescription>
-            {displayProducts.length} product{displayProducts.length !== 1 && "s"}
-            {showArchived ? " (including archived)" : " in your catalog"}
+            {t("products.count", { count: displayProducts.length })}
+            {showArchived ? ` (${t("products.includingArchived")})` : ` ${t("products.inCatalog")}`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -276,21 +278,21 @@ export default function ProductsPage() {
           ) : displayProducts.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">
               {hasNameFilter
-                ? "No products match the product search."
+                ? t("products.noSearch")
                 : showArchived
-                ? "No products found."
-                : "No products yet. Add your first product to get started."}
+                ? t("products.noneFound")
+                : t("products.noneYet")}
             </p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>{t("common.name")}</TableHead>
                   <TableHead>SKU</TableHead>
-                  <TableHead className="text-right">Price</TableHead>
-                  <TableHead className="text-right hidden sm:table-cell">Alert Threshold</TableHead>
+                  <TableHead className="text-right">{t("products.price")}</TableHead>
+                  <TableHead className="text-right hidden sm:table-cell">{t("products.alertThreshold")}</TableHead>
                   <TableHead className="hidden md:table-cell">
-                    Description
+                    {t("common.description")}
                   </TableHead>
                   <TableHead className="w-[50px]" />
                 </TableRow>
@@ -306,7 +308,7 @@ export default function ProductsPage() {
                         {p.productName}
                         {p.archivedAt && (
                           <Badge variant="secondary" className="text-xs">
-                            Archived
+                            {t("common.archived")}
                           </Badge>
                         )}
                       </div>
@@ -333,18 +335,18 @@ export default function ProductsPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openEdit(p)}>
                             <Pencil className="mr-2 h-4 w-4" />
-                            Edit
+                            {t("common.edit", { defaultValue: "Edit" })}
                           </DropdownMenuItem>
                           {p.archivedAt ? (
                             <DropdownMenuItem onClick={() => archive.mutate(p)}>
                               <ArchiveRestore className="mr-2 h-4 w-4" />
-                              Unarchive
+                              {t("common.unarchive")}
                             </DropdownMenuItem>
                           ) : (
                             <>
                               <DropdownMenuItem onClick={() => archive.mutate(p)}>
                                 <Archive className="mr-2 h-4 w-4" />
-                                Archive
+                                {t("common.archive")}
                               </DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
@@ -352,7 +354,7 @@ export default function ProductsPage() {
                                 onClick={() => setDeleteTarget(p)}
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />
-                                Delete
+                                {t("common.delete")}
                               </DropdownMenuItem>
                             </>
                           )}
@@ -379,9 +381,9 @@ export default function ProductsPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Product</DialogTitle>
+            <DialogTitle>{t("products.editTitle")}</DialogTitle>
             <DialogDescription>
-              Update the product details.
+              {t("products.editDescription")}
             </DialogDescription>
           </DialogHeader>
           <ProductForm
@@ -390,7 +392,7 @@ export default function ProductsPage() {
             onSubmit={handleEditSubmit}
             error={update.isError ? update.error : null}
             pending={update.isPending}
-            submitLabel="Save Changes"
+            submitLabel={t("common.saveChanges")}
           />
         </DialogContent>
       </Dialog>
@@ -404,11 +406,9 @@ export default function ProductsPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete product</DialogTitle>
+            <DialogTitle>{t("products.deleteTitle")}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to permanently delete{" "}
-              <span className="font-semibold">{deleteTarget?.productName}</span>?
-              This action cannot be undone.
+              {t("products.deleteDescription", { name: deleteTarget?.productName ?? "" })}
             </DialogDescription>
           </DialogHeader>
           {remove.isError && !(
@@ -421,7 +421,7 @@ export default function ProductsPage() {
           )}
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setDeleteTarget(null)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -431,7 +431,7 @@ export default function ProductsPage() {
               {remove.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Delete
+              {t("common.delete")}
             </Button>
           </div>
         </DialogContent>
@@ -446,17 +446,14 @@ export default function ProductsPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Cannot delete product</DialogTitle>
+            <DialogTitle>{t("products.cannotDeleteTitle")}</DialogTitle>
             <DialogDescription>
-              <span className="font-semibold">{archiveConfirm?.productName}</span>{" "}
-              has inventory records and cannot be deleted. Would you like to
-              archive it instead? Archived products are hidden from your catalog
-              but preserved for historical records.
+              {t("products.cannotDeleteDescription", { name: archiveConfirm?.productName ?? "" })}
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setArchiveConfirm(null)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               disabled={archive.isPending}
@@ -465,7 +462,7 @@ export default function ProductsPage() {
               {archive.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Archive product
+              {t("products.archiveProduct")}
             </Button>
           </div>
         </DialogContent>
@@ -489,6 +486,7 @@ function ProductForm({
   pending: boolean;
   submitLabel: string;
 }) {
+  const { t } = useTranslation();
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {Boolean(error) && (
@@ -497,7 +495,7 @@ function ProductForm({
         </Alert>
       )}
       <div className="space-y-2">
-        <Label>Product name</Label>
+        <Label>{t("products.productName")}</Label>
         <Input
           value={form.productName}
           onChange={(e) => setForm({ ...form, productName: e.target.value })}
@@ -514,7 +512,7 @@ function ProductForm({
           />
         </div>
         <div className="space-y-2">
-          <Label>Price</Label>
+          <Label>{t("products.price")}</Label>
           <Input
             type="number"
             step="0.01"
@@ -526,7 +524,7 @@ function ProductForm({
         </div>
       </div>
       <div className="space-y-2">
-        <Label>Low stock alert threshold</Label>
+        <Label>{t("products.lowStockThreshold")}</Label>
         <Input
           type="number"
           min="0"
@@ -542,11 +540,11 @@ function ProductForm({
           }}
         />
         <p className="text-xs text-muted-foreground">
-          You will be alerted when stock falls to or below this number.
+          {t("products.thresholdHelp")}
         </p>
       </div>
       <div className="space-y-2">
-        <Label>Description (optional)</Label>
+        <Label>{t("products.descriptionOptional")}</Label>
         <Input
           value={form.description}
           onChange={(e) => setForm({ ...form, description: e.target.value })}

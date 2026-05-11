@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { useTranslation } from "react-i18next";
 import { Warehouse, Loader2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useResetPassword, getErrorMessage } from "@/hooks/use-auth";
 
 export default function ResetPasswordPage() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") ?? "";
 
@@ -28,7 +30,7 @@ export default function ResetPasswordPage() {
     setLocalError(null);
 
     if (password !== confirmPassword) {
-      setLocalError("Passwords do not match.");
+      setLocalError(t("auth.register.passwordMismatch"));
       return;
     }
 
@@ -43,15 +45,14 @@ export default function ResetPasswordPage() {
             <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
               <Warehouse className="h-6 w-6 text-primary-foreground" />
             </div>
-            <CardTitle className="text-2xl">Invalid reset link</CardTitle>
+            <CardTitle className="text-2xl">{t("auth.reset.invalidTitle")}</CardTitle>
             <CardDescription>
-              This password reset link is missing a token. Please request a new
-              one.
+              {t("auth.reset.invalidDescription")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Link to="/forgot-password">
-              <Button className="w-full">Request a new link</Button>
+              <Button className="w-full">{t("auth.reset.requestNew")}</Button>
             </Link>
           </CardContent>
         </Card>
@@ -70,9 +71,9 @@ export default function ResetPasswordPage() {
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary">
             <Warehouse className="h-6 w-6 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl">Set a new password</CardTitle>
+          <CardTitle className="text-2xl">{t("auth.reset.title")}</CardTitle>
           <CardDescription>
-            Choose a strong password for your account
+            {t("auth.reset.description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -84,7 +85,7 @@ export default function ResetPasswordPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="password">New password</Label>
+              <Label htmlFor="password">{t("auth.reset.newPassword")}</Label>
               <Input
                 id="password"
                 type="password"
@@ -97,13 +98,12 @@ export default function ResetPasswordPage() {
                 minLength={8}
               />
               <p className="text-xs text-muted-foreground">
-                Must include uppercase, lowercase, number, and special
-                character.
+                {t("auth.register.passwordHelp")}
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm new password</Label>
+              <Label htmlFor="confirmPassword">{t("auth.reset.confirmNewPassword")}</Label>
               <Input
                 id="confirmPassword"
                 type="password"
@@ -124,7 +124,7 @@ export default function ResetPasswordPage() {
               {resetPassword.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              Reset password
+              {t("auth.reset.submit")}
             </Button>
 
             <p className="text-center text-sm text-muted-foreground">
@@ -133,7 +133,7 @@ export default function ResetPasswordPage() {
                 className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
               >
                 <ArrowLeft className="h-3 w-3" />
-                Back to sign in
+                {t("common.backToSignIn")}
               </Link>
             </p>
           </form>
